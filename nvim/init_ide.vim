@@ -168,8 +168,8 @@ endif
 "        TMUX desenmacara y lo envia).
 "  > Si la no se define una variable o si se define pero es cualquier otro valor, VIM/NeoVIM determinaran
 "    automaticamente el valor en base a las variables de entorno asociada a la terminal usada.
-" Con fines practicos, internamete se usara el valor '9' para representar que se desea que el mecanismo
-" de determacion del clipboard de VIM/NeoVIM se realize automaticamente.
+" Con fines practicos, internamete se usara el valor '9' para representar que se desea que se use el
+" el mecanismo automatico que determina el modo de escritura al clipboard de VIM/NeoVIM.
 if $OSC52_FORMAT != ''
 
     if $OSC52_FORMAT == 0
@@ -263,6 +263,51 @@ elseif exists("g:enable_autosaving_buffer")
 
 else
     let g:enable_autosaving_buffer = v:false
+endif
+
+
+" Permite definir en 'image rendering backend' que usa la pseudo-terminal para renderizar una imagen. Para
+" nuestro caso se usaran los claves que identifican a dichos backend:
+"  > 'kitty'
+"    - Representa el protocolo 'Kitty Graphics Protocol' creado para la terminal Kitty.
+"    - WezTerm lo soporta pero su implementacion esta algo limitada, respecto al 'sixel'.
+"  > 'sixel'
+"    - Representa el protocolo 'Sixel Graphics Protocol' soportado por varias terminales como 'foot' y de
+"      forma nativa por 'WezTerm'.
+"  > 'ueberzug'
+"    - Se usa el backend externo de la terminal 'Überzug++' (usualmente cuando la terminal no tiene soporte
+"      a un protocolo de renderizado de imagenes).
+"  > 'auto' (valor interno)
+"    - Usando internamente para indicar que se debera realizar un calculo automatico.
+" El valor real, se obtendra segun orden de prioridad:
+"  > El valor definido por la variable de entorno 'RENDERING_BACKEND'
+"    > Puede ser 'kitty', 'sixel' o 'ueberzug'.
+"      Ejemplo : 'RENDERING_BACKEND=sixel'
+"    > Para cualquiere otro valor se considera no definido.
+"  > El valor definido por esta variable VIM 'g:image_rendering_backend'.
+"    > Puede ser 'kitty', 'sixel' o 'ueberzug'.
+"    > Para cualquiere otro valor se considera no definido.
+"  > Si no se define, se intentara calcular de manera automatica dicho valor.
+if $RENDERING_BACKEND != ''
+
+    if $RENDERING_BACKEND == 'sixel'
+        let g:image_rendering_backend = 'sixel'
+    elseif $RENDERING_BACKEND == 'kitty'
+        let g:image_rendering_backend = 'kitty'
+    elseif $RENDERING_BACKEND == 'ueberzug'
+        let g:image_rendering_backend = 'ueberzug'
+    else
+        let g:image_rendering_backend = 'auto'
+    endif
+
+elseif exists("g:image_rendering_backend")
+
+    if g:image_rendering_backend != 'sixel' && g:image_rendering_backend != 'kitty' && g:image_rendering_backend != 'ueberzug'
+        let g:image_rendering_backend = 'auto'
+    endif
+
+else
+    let g:image_rendering_backend = 'auto'
 endif
 
 
@@ -695,12 +740,14 @@ if !exists("g:java_springboot")
 endif
 
 
+
 "#########################################################################################################
 " Basic Settings
 "#########################################################################################################
 
 " Establecer opciones VIM, variables de uso interno, keymapping basicos (clipboard, etc).
 runtime setting/setting_core.vim
+
 
 
 "#########################################################################################################
@@ -729,6 +776,7 @@ if $MY_ENV_TYPE != '' && $MY_ENV_TYPE == 1
     runtime setting/basic/basic_desktop.vim
 
 endif
+
 
 
 "#########################################################################################################

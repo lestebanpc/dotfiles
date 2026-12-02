@@ -154,8 +154,8 @@ endif
 "        TMUX desenmacara y lo envia).
 "  > Si la no se define una variable o si se define pero es cualquier otro valor, VIM/NeoVIM determinaran
 "    automaticamente el valor en base a las variables de entorno asociada a la terminal usada.
-" Con fines practicos, internamete se usara el valor '9' para representar que se desea que el mecanismo
-" de determacion del clipboard de VIM/NeoVIM se realize automaticamente.
+" Con fines practicos, internamete se usara el valor '9' para representar que se desea que se use el
+" el mecanismo automatico que determina el modo de escritura al clipboard de VIM/NeoVIM.
 if $OSC52_FORMAT != ''
 
     if $OSC52_FORMAT == 0
@@ -257,6 +257,7 @@ let g:use_ide = v:false
 
 
 " Variables globales no usuados
+let g:image_rendering_backend = v:null
 let g:use_coc = v:true
 let g:use_typing_plugins = {}
 let g:use_ai_completion = v:null

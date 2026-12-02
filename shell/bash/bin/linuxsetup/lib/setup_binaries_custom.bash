@@ -158,6 +158,7 @@ declare -A gA_repos_artifact=(
         ['github-cli']='cli/cli'
         ['gitlab-cli']='gitlab-org/cli'
         ['resvg']='linebender/resvg'
+        ['imagemagick']='ImageMagick/ImageMagick'
         ['gdu']='dundee/gdu'
         ['scrcpy']='Genymobile/scrcpy'
         ['satty']='Satty-org/Satty'
@@ -229,20 +230,20 @@ declare -a ga_menuoption_title=(
     "El editor 'NeoVim'"
     "Shell 'Powershell'"
     "LL Container Runtine, comandos root-less, CNI plugins"
-    "HL Container Runtime ContainerD: ContainerD, BuildKit y NerdCtl"
-    "Binarios para gestionar imagenes: Dive, HadoLint, Trivy"
-    "Binarios basicos para K8S: CriCtl, KubeCtl, Cilium, Helm"
-    "Binarios adicionales para K8S: oc, operator-sdk, ..."
+    "HL Container Runtime ContainerD${g_color_reset}:${g_color_gray1} ContainerD, BuildKit y NerdCtl"
+    "Binarios para gestionar imagenes${g_color_reset}:${g_color_gray1} Dive, HadoLint, Trivy"
+    "Binarios basicos para K8S${g_color_reset}:${g_color_gray1} CriCtl, KubeCtl, Cilium, Helm"
+    "Binarios adicionales para K8S${g_color_reset}:${g_color_gray1} oc, operator-sdk, ..."
     "Binarios para un nodo K8S de 'K0S'"
     "Binarios para un nodo K8S de 'KubeAdm'"
-    ".NET  ${g_color_reset}>${g_color_green1} SDK, LSP y DAP server"
-    "Java  ${g_color_reset}>${g_color_green1} RTE/SDK 'GraalVM CE', LSP/DAP server, otros"
-    "C/C++ ${g_color_reset}>${g_color_green1} Tools"
-    "NodeJS${g_color_reset}>${g_color_green1} RTE"
-    "Rust  ${g_color_reset}>${g_color_green1} Compiler, LSP server"
-    "Go    ${g_color_reset}>${g_color_green1} RTE"
-    "Python${g_color_reset}>${g_color_green1} Tools"
-    "Formatter, Linter y LSP: Bash linter, Markdown LS, Lua LS, Taplo (Toml LS), Lemmix (XML LS), ..."
+    ".NET  ${g_color_reset}:${g_color_gray1} SDK, LSP y DAP server"
+    "Java  ${g_color_reset}:${g_color_gray1} RTE/SDK 'GraalVM CE', LSP/DAP server, otros"
+    "C/C++ ${g_color_reset}:${g_color_gray1} Tools"
+    "NodeJS${g_color_reset}:${g_color_gray1} RTE"
+    "Rust  ${g_color_reset}:${g_color_gray1} Compiler, LSP server"
+    "Go    ${g_color_reset}:${g_color_gray1} RTE"
+    "Python${g_color_reset}:${g_color_gray1} Tools"
+    "Formatter, Linter y LSP${g_color_reset}:${g_color_gray1} Bash linter, Markdown LS, Lua LS, Taplo (Toml LS), Lemmix (XML LS), ..."
     "CTags (indexador de archivos lenguajes de programacion)"
     "Tools de IA para Linux"
     "Tools adicionales de Linux"
@@ -260,7 +261,7 @@ declare -a ga_menuoption_title=(
 declare -a ga_menuoption_repos=(
     "jq,yq,bat,ripgrep,delta,fzf,less,fd,oh-my-posh,zoxide,eza"
     "tmux-thumbs,tmux-fingers,sesh,grpcurl,websocat,protoc,jwt"
-    "rclone,tailspin,qsv,xan,evans,diffnav,leaf,workmux,jqp,gum,butane,biome,step,yazi,lazygit,rmpc,resvg,gdu"
+    "rclone,tailspin,qsv,xan,evans,diffnav,leaf,workmux,jqp,gum,butane,biome,step,yazi,lazygit,rmpc,resvg,imagemagick,gdu"
     "nerd-fonts"
     "neovim,tree-sitter"
     "powershell"
@@ -426,6 +427,7 @@ declare -A gA_main_arti_type=(
         ['qsv']=1
         ['powershell_es']=1
         ['scrcpy']=1
+        ['imagemagick']=1
     )
 
 # Define las formas de obtener la version actual (version amigable del repositorio instalada) de un repositorio
@@ -508,6 +510,7 @@ declare -A gA_current_version_method_type=(
     ['llama-swap']=1
     ['oauth2c']=1
     ['diffnav']=1
+    ['imagemagick']=1
     )
 
 
@@ -544,6 +547,7 @@ declare -A gA_current_version_parameter1=(
     ['github-cli']='gh'
     ['gitlab-cli']='glab'
     ['spotify-player']='spotify_player'
+    ['imagemagick']='magick'
     )
 
 
@@ -608,6 +612,7 @@ declare -A gA_current_version_parameter4=(
     ['async-profiler']='async_profiler/bin'
     ['qsv']='qsv'
     ['scrcpy']='scrcpy'
+    ['imagemagick']='imagemagick/bin'
     )
 
 
@@ -1248,7 +1253,7 @@ function get_repo_last_pretty_version() {
             l_version="${p_version%-*}"
             ;;
 
-        rust-analyzer|marksman|roslyn-ls-lnx|roslyn-ls-win)
+        rust-analyzer|marksman|roslyn-ls-lnx|roslyn-ls-win|imagemagick)
 
             l_version="${p_version//-/.}"
             ;;
@@ -1609,6 +1614,13 @@ function _get_repo_current_pretty_version2() {
 
 
     case "$p_repo_id" in
+
+        imagemagick)
+
+            l_result=$(echo "$p_data" | head -n 1 | sed "$g_regexp_sust_version2")
+            l_result="${l_result//-/.}"
+            l_status=0
+            ;;
 
         yazi)
 
@@ -1977,12 +1989,14 @@ function _get_repo_current_pretty_version1() {
 #       > 12 si es un .gz
 #       > 13 si es un .tgz
 #       > 14 si es un .tar.xz
+#       > 15 si es un .7z
 #     Comprimidos muy pesados (se descomprimen directamente en el lugar deseado)
 #       > 20 si es un .tar.gz
 #       > 21 si es un .zip
 #       > 22 si es un .gz
 #       > 23 si es un .tgz
 #       > 24 si es un .tar.xz
+#       > 25 si es un .7z
 #     No definido
 #       > 99 si no se define el artefacto para el prefijo
 #  7> Un arreglo de nombre de los artectos a descargar
@@ -2313,6 +2327,36 @@ function get_repo_artifacts() {
             fi
             ;;
 
+
+        imagemagick)
+
+            #Generar los datos de artefactado requeridos para su configuración:
+            if [ $p_is_win_binary -eq 0 ]; then
+                if [ "$g_os_architecture_type" = "aarch64" ]; then
+                    pna_artifact_names=("ImageMagick-${p_repo_last_version}-portable-Q16-HDRI-arm64.7z")
+                else
+                    pna_artifact_names=("ImageMagick-${p_repo_last_version}-portable-Q16-HDRI-x64.7z")
+                fi
+                pna_artifact_types=(25)
+            else
+                #Si el SO es Linux Alpine (solo tiene soporta al runtime c++ 'musl')
+                if [ $g_os_subtype_id -eq 1 ]; then
+                    #No hay soporte para libc, solo musl
+                    if [ "$g_os_architecture_type" = "aarch64" ]; then
+                        pna_artifact_names=("ImageMagick-${p_repo_last_version}-portable-Q16-HDRI-linux-musl-arm64.tar.xz")
+                    else
+                        pna_artifact_names=("ImageMagick-${p_repo_last_version}-portable-Q16-HDRI-linux-musl-x64.tar.xz")
+                    fi
+                else
+                    if [ "$g_os_architecture_type" = "aarch64" ]; then
+                        pna_artifact_names=("ImageMagick-${p_repo_last_version}-portable-Q16-HDRI-linux-arm64.tar.xz")
+                    else
+                        pna_artifact_names=("ImageMagick-${p_repo_last_version}-portable-Q16-HDRI-linux-x64.tar.xz")
+                    fi
+                fi
+                pna_artifact_types=(24)
+            fi
+            ;;
 
 
         workmux)
@@ -6862,8 +6906,8 @@ function _copy_artifact_files() {
             create_or_clean_folder_on_tools 0 "lsp_servers/toml_ls" 2 ""
 
 
-            echo "Renombrando \"${p_artifact_filename}\" como \"${g_temp_path}/${l_source_path}/taplo\" ..."
-            mv "${g_temp_path}/${l_source_path}/${p_artifact_filename}" "${g_temp_path}/${l_source_path}/taplo"
+            echo "Renombrando \"${p_artifact_filename_woext}\" como \"${g_temp_path}/${l_source_path}/taplo\" ..."
+            mv "${g_temp_path}/${l_source_path}/${p_artifact_filename_woext}" "${g_temp_path}/${l_source_path}/taplo"
 
             #Copiar el comando y dar permiso de ejecucion a todos los usuarios
             copy_files_on_tools "${l_source_path}" "taplo" 0 "lsp_servers/toml_ls" 1 1
@@ -8333,6 +8377,60 @@ function _copy_artifact_files() {
                     "$g_color_yellow1" "scrcpy"  "$p_repo_last_pretty_version" "$g_color_reset"
                 printf 'Adicionando a la sesion actual: PATH=$PATH:%s/scrcpy/bin\n' "${g_tools_path}"
                 export PATH="$PATH:${g_tools_path}/scrcpy"
+            fi
+            ;;
+
+
+
+        imagemagick)
+
+            #A. Si es WSL de Windows
+            if [ $p_is_win_binary -eq 0 ]; then
+
+                # Ruta local de los artefactos
+                l_source_path="${p_repo_id}/${p_artifact_index}"
+
+                # Eliminado el folder del programa si existe (si no existe, solo puede crear la ruta base lo crea)
+                clean_folder_on_tools 1 "" "imagemagick" 1 ""
+
+                # Creando la carpeta ./bin
+                create_or_clean_folder_on_tools 1 "imagemagick/bin" 0 ""
+
+
+                # Descomprimir
+                uncompress_on_folder 1 "$l_source_path" "$p_artifact_filename" $((p_artifact_type - 20)) "imagemagick/bin" "" ""
+                l_status=$?
+                if [ $l_status -ne 0 ]; then
+                    return 40
+                fi
+
+                return 0
+
+            fi
+
+            #B. Si es Linux (usar)
+
+            # Ruta local de los artefactos
+            l_source_path="${p_repo_id}/${p_artifact_index}"
+
+            # Eliminado el folder del programa si existe (si no existe, solo puede crear la ruta base lo crea)
+            clean_folder_on_tools 0 "" "imagemagick" 0 ""
+
+            # Descomprimir
+            uncompress_on_folder 0 "$l_source_path" "$p_artifact_filename" $((p_artifact_type - 20)) "" "imagemagick" "${p_artifact_filename_woext}"
+            l_status=$?
+            if [ $l_status -ne 0 ]; then
+                return 40
+            fi
+
+            # Validar si 'imagemagick' esta en el PATH
+            echo "$PATH" | grep "${g_tools_path}/imagemagick/bin" &> /dev/null
+            l_status=$?
+            if [ $l_status -ne 0 ]; then
+                printf '%b%s %s esta instalado pero no esta en el $PATH del usuario%b. Se recomienda que se adicione en forma permamente en su profile\n' \
+                    "$g_color_yellow1" "imagemagick"  "$p_repo_last_pretty_version" "$g_color_reset"
+                printf 'Adicionando a la sesion actual: PATH=$PATH:%s/imagemagick/bin\n' "${g_tools_path}"
+                export PATH="$PATH:${g_tools_path}/imagemagick/bin"
             fi
             ;;
 

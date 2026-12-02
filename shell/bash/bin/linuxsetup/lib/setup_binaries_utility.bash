@@ -513,8 +513,8 @@ function create_folderpath_on_tools() {
 #     0 - No realizar ninguna limpieza (no eliminar ningun contenido del subfolder)
 #     1 - Eliminar todos los archivos existentes del subfolder (no elimina el subfolder) antes del copiado
 #     2 - Eliminar todo el subfolder y crearlo nuevamente antes del copiado
-#     3 - Renombrar la carpeta con el nombre indicado en el paremetro 5
-#  4> Solo si el parametro 4 es 3. Sufijo adicionar a la nombre del subfolder existenten
+#     3 - Renombrar la carpeta con el nombre indicado en el paremetro 4
+#  4> Solo si el parametro 3 es 3. Sufijo adicionar a la nombre del subfolder existenten
 #
 #Parametros de salida > Valor de retorno:
 #  0 - OK
@@ -2498,6 +2498,7 @@ download_artifact_on_temp() {
 #       > 2 si es un .gz
 #       > 3 si es un .tgz
 #       > 4 si es un .tar.xz
+#       > 5 si es un .7z
 # 4> Target path (ruta donde se desea descomprimir el archivo)
 # 5> Flag '0' si se usa sudo. Por defecto es 1 (no se usa sudo)
 #Parametros de salida:
@@ -2506,7 +2507,7 @@ _uncompress_file() {
 
     local p_source_path="$1"
     local p_source_filename="$2"
-    local p_source_filetype=$3
+    local -i p_source_filetype=$3
     local p_target_path="$4"
     local p_using_sudo=1
     if [ "$5" = "0" ]; then
@@ -2605,6 +2606,21 @@ _uncompress_file() {
         rm "${p_source_path}/${p_source_filename}"
 
 
+    # Si el tipo de item es 15 si es un comprimido '.tar.xz' no muy pesado (se descomprime en una ruta local y luego se copia a su destino)
+    elif [ $p_source_filetype -eq 5 ]; then
+
+        #Descomprimir el archivo en el directorio creado (no crear sub-folderes)
+        printf '7z x -o"%b%s%b" "%b%s%b"\n' "$g_color_gray1" "$p_target_path" "$g_color_reset" \
+               "$g_color_gray1" "${p_source_path}/${p_source_filename}" "$g_color_reset"
+
+        if [ $p_using_sudo -ne 0 ]; then
+            7z x -o"${p_target_path}" "${p_source_path}/${p_source_filename}"
+        else
+            sudo 7z x -o"${p_target_path}" "${p_source_path}/${p_source_filename}"
+        fi
+
+        rm "${p_source_path}/${p_source_filename}"
+
     else
         return 1
     fi
@@ -2629,6 +2645,7 @@ _uncompress_file() {
 #       > 2 si es un .gz
 #       > 3 si es un .tgz
 #       > 4 si es un .tar.xz
+#       > 5 si es un .7z
 #  5> Ruta relativa al folder de programas (parametro 1), donde se descomprime el archivo
 #     Puede o no incluir el nombre del subfolder del programa. Puede ser vacio.
 #  6> El nombre del subfolder del programa

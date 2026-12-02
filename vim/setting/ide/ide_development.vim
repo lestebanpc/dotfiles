@@ -194,6 +194,7 @@ nnoremap <silent> [d <Plug>(ale_previous)
 nnoremap <silent> <space>fx :<C-u>ALEFix<CR>
 
 
+
 "###################################################################################
 " IDE > CoC (Conquer Of Completion)
 "###################################################################################
@@ -209,6 +210,185 @@ if g:use_coc
     runtime setting/ide/coc_settings.vim
 
 endif
+
+
+
+"###################################################################################
+" IDE > Deshabilitar/Habilitar el Linting o mostrar su resultado
+"###################################################################################
+"
+" > Se usa ALE tanto para VIM y Neovim.
+"   > ALE como regla general se encarga de linting/fixing de lenguajes cuyo LSP no tiene dicha
+"     capacidad. Si se tiene dicha capacidad, no se usara ALE para dicho lenguaje de programacion.
+"   > Para VIM, ALE siempre mostrara los mensajes usando su propio sistema de visualizacion de
+"     diagnostico.
+"   > Si se usa CoC (VIM o NeoVIM), CoC siempre enviara linting/fixing (por ejemplo generado por
+"     sus clientes LSP) a ALE ('"diagnostic.displayByAle": true').
+"     > NeoVIM con CoC usara el flujo: CoC (LSP client) -> ALE -> 'vim.diagnostic()'.
+"   > Para NeoVIM, ALE enviara no usara su sistema de visualizacion de diagnostico, usara el nativo
+"     de vim 'vim.diagnostic' (g:ale_use_neovim_diagnostics_api = 1).
+"     > El LSP clientes nativo de NeoVIM siempre envia el linting/fixing al visualizador 'vim.diagnostic'.
+" > Los linting/fixing generados por ALE se puede deshabilitar/habilitar usando varias formas:
+"   > Habilitar/deshabilitar por lenguaje de programacion (especificando el 'filetype' en el
+"     diccionario reservado por ALE).
+"   > Habilitar/deshabilitar por buffer (':ALEToggleBuffer', ':ALEDisableBuffer' o ':ALEEnableBuffer').
+"
+" > VIM
+"
+"   Linters/Fixers/LSP Client (CoC) ────┐
+"   Linters/Fixers (ALE)            ────┤
+"                                       │
+"                                      ALE
+"                                       │
+"                                       │
+"                                 Diagnostic Viewer (ALE)
+"
+" > NeoVIM con CoC
+"
+"   Linters/Fixers/LSP Client (CoC) ────┐
+"   Linters/Fixers (ALE)            ────┤
+"                                       │
+"                                      ALE
+"                                       │
+"                                       │
+"                                 Diagnostic Viewer ('vim.diagnostic()')
+"
+" > NeoVIM con LSP nstivo
+"
+"   LSP Client (native)     ─────────┐
+"   Linters/Fixers (ALE)    ────┐    │
+"                               │    │
+"                              ALE   │
+"                               │    │
+"                               │    │
+"                  Diagnostic Viewer ('vim.diagnostic()')
+"
+
+
+" Helper : habilitar/deshabilitar diagnósticos en un buffer concreto.
+function! s:NeovimDiagViewer(enabled, bufnr) abort
+
+    if !g:is_neovim | return | endif
+
+    " El metodo 'enable()' solo esta apartir de nvim >= 0.10. Anterior a ello use 'show()' o 'hide()'.
+    let l:has_enable = luaeval('vim.diagnostic.enable ~= nil')
+
+    if l:has_enable
+        call luaeval(
+            \ 'vim.diagnostic.enable(_A[1] == 1, {bufnr = _A[2]})',
+            \ [a:enabled, a:bufnr])
+    elseif a:enabled
+        call luaeval('vim.diagnostic.show(nil, _A[1])', [a:bufnr])
+    else
+        call luaeval('vim.diagnostic.hide(nil, _A[1])', [a:bufnr])
+    endif
+
+endfunction
+
+" Helper global: sin bufnr => aplica a todos los buffers
+function! s:NeovimDiagViewerGlobal(enabled) abort
+
+    if !g:is_neovim | return | endif
+
+    " El metodo 'enable()' solo esta apartir de nvim >= 0.10. Anterior a ello use 'show()' o 'hide()'.
+    let l:has_enable = luaeval('vim.diagnostic.enable ~= nil')
+
+    if l:has_enable
+        call luaeval('vim.diagnostic.enable(_A[1] == 1)', [a:enabled])
+    elseif a:enabled
+        call luaeval('vim.diagnostic.show()')
+    else
+        call luaeval('vim.diagnostic.hide()')
+    endif
+
+endfunction
+
+" Habilita/deshabilita el linting del buffer actual
+function! s:ToggleLintBuffer() abort
+
+    let l:bufnr = bufnr('%')
+
+    " Inicializa el estado si es la primera vez en este buffer
+    if !exists('b:linting_enabled')
+        let b:linting_enabled = 1
+    endif
+    let b:linting_enabled = !b:linting_enabled
+
+
+    "if g:use_coc
+    "
+    "    if exists('*CocAction')
+    "        call CocAction('diagnosticToggleBuffer', l:bufnr, b:linting_enabled)
+    "    endif
+    "
+    "endif
+
+    if g:is_neovim
+
+        " Habilita/deshabilita el 'Diagnostic Viewer' para el buffer actual
+        call s:NeovimDiagViewer(b:linting_enabled, l:bufnr)
+
+    else
+
+        " Detiene/Reanuda su motor de linting y su 'Diagnostic Viewer' en este buffer
+        if exists(':ALEDisableBuffer') == 2
+            if b:linting_enabled
+                execute 'ALEEnableBuffer'
+            else
+                execute 'ALEDisableBuffer'
+            endif
+        endif
+
+    endif
+
+    echo 'Linting ' . (b:linting_enabled ? 'ON' : 'OFF') . ' (buffer ' . l:bufnr . ')'
+
+endfunction
+
+command! LintToggleBuffer call s:ToggleLintBuffer()
+
+
+" Habilita/deshabilita el linting de todos lo buffers
+function! s:ToggleLintGlobal() abort
+
+    " Inicializa el estado si es la primera vez en este buffer
+    if !exists('g:linting_enabled')
+        let g:linting_enabled = 1
+    endif
+    let g:linting_enabled = !g:linting_enabled
+
+
+    "if g:use_coc
+    "
+    "    if exists('*CocAction')
+    "        call CocAction('diagnosticToggle')
+    "    endif
+    "
+    "endif
+
+    if g:is_neovim
+
+        " Habilita/deshabilita el 'Diagnostic Viewer' para todo el buffer actual
+        call s:NeovimDiagViewerGlobal(g:linting_enabled)
+
+    else
+
+        " Detiene/Reanuda su motor de linting y su 'Diagnostic Viewer' para todos los buffer
+        if exists(':ALEDisable') == 2
+            if g:linting_enabled
+                execute 'ALEEnable'
+            else
+                execute 'ALEDisable'
+            endif
+        endif
+
+    endif
+
+    echo 'Linting ' . (g:linting_enabled ? 'ON' : 'OFF') . ' (global)'
+
+endfunction
+
+command! LintToggle call s:ToggleLintGlobal()
 
 
 
@@ -250,6 +430,7 @@ if !g:is_neovim
     nnoremap <silent><nowait> <space>co  :<C-u>Vista!!<cr>
 
 endif
+
 
 
 "###################################################################################
@@ -313,6 +494,7 @@ if g:use_coc
 endif
 
 
+
 "###################################################################################
 " IDE> Snippet usados por framework de snippets
 "###################################################################################
@@ -333,13 +515,14 @@ if g:has_python3 && g:use_coc
 endif
 
 
+
 "###################################################################################
 " IDE> Otros
 "###################################################################################
 "
 
 " Configurar el FileTypes y Syntax highlighting para Ansible
-augroup my_ft_yaml_ansible
+augroup acmd_ft_yaml_ansible
     autocmd!
     autocmd BufNewFile,BufRead */playbooks/*.yml set filetype=yaml.ansible
 augroup END

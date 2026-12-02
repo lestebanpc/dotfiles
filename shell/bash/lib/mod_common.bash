@@ -4,7 +4,7 @@
 if [ -z "$g_regexp_sust_version1" ]; then
     #La version 'x.y.z' esta la inicio o despues de caracteres no numericos
     declare -r g_regexp_sust_version1='s/[^0-9]*\([0-9]\+\.[0-9.]\+\).*/\1/'
-    #La version 'x.y.z' o 'x-y-z' esta la inicio o despues de caracteres no numericos
+    #La version 'x.y.z' o 'x.y-z' esta la inicio o despues de caracteres no numericos
     declare -r g_regexp_sust_version2='s/[^0-9]*\([0-9]\+\.[0-9.-]\+\).*/\1/'
     #La version '.y.z' esta la inicio o despues de caracteres no numericos
     declare -r g_regexp_sust_version3='s/[^0-9]*\([0-9.]\+\).*/\1/'

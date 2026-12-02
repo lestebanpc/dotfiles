@@ -129,13 +129,11 @@ show_dynamic_menu() {
         la_repos=(${l_aux})
         IFS=$' \t\n'
 
-        printf "     (%b%${p_max_digits}d%b) %s %b%b%b> " "$g_color_green1" "$l_option_value" "$g_color_reset" \
+        printf "     (%b%${p_max_digits}d%b) %s %b%b%b" "$g_color_green1" "$l_option_value" "$g_color_reset" \
                "$p_option_tag" "$g_color_green1" "${ra_menuoption_title[$l_i]}" "$g_color_reset"
 
         l_n=${#la_repos[@]}
-        if [ $l_n -gt 3 ]; then
-            printf "\n${l_empty_space}"
-        fi
+        printf "\n${l_empty_space}"
 
         l_repo_names=''
         for((l_j=0; l_j < ${l_n}; l_j++)); do
@@ -143,16 +141,32 @@ show_dynamic_menu() {
             l_repo_id="${la_repos[${l_j}]}"
             l_aux="${rA_packages[${l_repo_id}]}"
             if [ -z "$l_aux" ] || [ "$l_aux" = "$g_empty_str" ]; then
-                l_aux="$l_repo_id"
+                l_aux=""
             fi
 
             if [ $l_j -eq 0 ]; then
-                l_repo_names="'${g_color_gray1}${l_aux}${g_color_reset}'"
-            else
-                if [ $l_j -eq 6 ]; then
-                    l_repo_names="${l_repo_names},\n${l_empty_space}'${g_color_gray1}${l_aux}${g_color_reset}'"
+                if [ -z "$l_aux" ]; then
+                    printf -v l_repo_names "'%b%s%b'" "$g_color_yellow1" "$l_repo_id" "$g_color_reset"
                 else
-                    l_repo_names="${l_repo_names}, '${g_color_gray1}${l_aux}${g_color_reset}'"
+                    printf -v l_repo_names "'%b%s%b' (%b%s%b)" "$g_color_yellow1" "$l_repo_id" "$g_color_reset" \
+                           "$g_color_gray1" "$l_aux" "$g_color_reset"
+                fi
+            else
+                if (( l_j % 3 == 0 )); then
+                    if [ -z "$l_aux" ]; then
+                        printf -v l_repo_names "%b, \n%s'%b%s%b'" "$l_repo_names" "$l_empty_space" "$g_color_yellow1" "$l_repo_id" "$g_color_reset"
+                    else
+                        printf -v l_repo_names "%b, \n%s'%b%s%b' (%b%s%b)" "$l_repo_names" "$l_empty_space" "$g_color_yellow1" "$l_repo_id" "$g_color_reset" \
+                               "$g_color_gray1" "$l_aux" "$g_color_reset"
+                    fi
+
+                else
+                    if [ -z "$l_aux" ]; then
+                        printf -v l_repo_names "%b, '%b%s%b'" "$l_repo_names" "$g_color_yellow1" "$l_repo_id" "$g_color_reset"
+                    else
+                        printf -v l_repo_names "%b, '%b%s%b' (%b%s%b)" "$l_repo_names" "$g_color_yellow1" "$l_repo_id" "$g_color_reset" \
+                               "$g_color_gray1" "$l_aux" "$g_color_reset"
+                    fi
                 fi
             fi
 

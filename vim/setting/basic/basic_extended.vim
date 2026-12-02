@@ -18,12 +18,14 @@ syntax on
 "
 if g:is_neovim
 
-    "Plugin IDE> Implementacion del arbol sinstanctico de TreeSitter para NeoVim
+    "Plugin Core> Implementacion del arbol sinstanctico de TreeSitter para NeoVim
     packadd nvim-treesitter
 
-    "Plugin IDE> Modulos a usar del plugin 'nvim-treeSitter'
-    packadd nvim-treesitter-textobjects
+    "Plugin Core> Modulos a usar del plugin 'nvim-treeSitter'
+    "packadd nvim-treesitter-textobjects
 
+    "Plugin Core> Navegacion
+    packadd flash.nvim
 
     "Package Core> CMP (Framework de autocompletado)
     packadd nvim-cmp

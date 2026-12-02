@@ -171,6 +171,34 @@ local sec_item_diagnostic = {
 
 --TODO como usar el diagnostico de ALE en LuaLina cuando ....
 
+-- Texto a mostar en el status bar
+local function spell_status()
+
+    local enabled = vim.wo.spell
+    if not enabled then
+        return ""
+    end
+
+    local langs = vim.bo.spelllang
+    if langs == "" then
+        return "󰓆"
+    end
+
+    -- Mejorar la presentación de la lista de idiomas
+    langs = langs:gsub(",", ", ")
+    return "󰓆 [" .. langs .. "]"
+
+end
+
+-- Modificar el status bar cuando se cambian algunos opciones
+vim.api.nvim_create_autocmd("OptionSet", {
+    pattern = { "spell", "spelllang" },
+    --pattern = { "spell", "spelllang", "spellfile" },
+    callback = function()
+        require("lualine").refresh()
+    end,
+})
+
 --
 -- Confiugrar LuaLine
 --
@@ -213,7 +241,7 @@ local lualine_cfg = {
                 path = 3,
             }
         },
-        lualine_x = {'encoding', 'fileformat', 'filetype'},
+        lualine_x = { spell_status, 'encoding', 'fileformat', 'filetype'},
         lualine_y = {'progress'},
         lualine_z = {'location'}
     },

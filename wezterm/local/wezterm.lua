@@ -25,6 +25,16 @@ local m_custom_config = mm_ucommon.get_custom_config()
 local mm_wezterm = require('wezterm')
 local mod = mm_wezterm.config_builder()
 
+
+-- Definir variables de entorno
+mod.set_environment_variables = {
+
+    -- Variable usado para identificar a la terminal dentro de tmux (tmux siempre modifica 'TERM_PROGRAM' a 'tmux' en nuevo panel)
+    TERM_NAME = "WezTerm",
+
+}
+
+
 -- If false, do not try to use a Wayland protocol connection when starting the gui frontend, and instead use X11.
 if m_os_type == 0 then
     mod.enable_wayland = m_custom_config.enable_wayland

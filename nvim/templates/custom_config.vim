@@ -126,6 +126,35 @@
 "let g:enable_compile_treesitter = v:null
 
 
+" Permite definir en 'image rendering backend' que usa la pseudo-terminal para renderizar una imagen. Para
+" nuestro caso se usaran los claves que identifican a dichos backend:
+"  > 'kitty'
+"    - Representa el protocolo 'Kitty Graphics Protocol' creado para la terminal Kitty.
+"    - WezTerm lo soporta pero su implementacion esta algo limitada, respecto al 'sixel'.
+"  > 'sixel'
+"    - Representa el protocolo 'Sixel Graphics Protocol' soportado por varias terminales como 'foot' y de
+"      forma nativa por 'WezTerm'.
+"  > 'ueberzug'
+"    - Se usa el backend externo de la terminal 'Überzug++' (usualmente cuando la terminal no tiene soporte
+"      a un protocolo de renderizado de imagenes).
+"  > 'auto' (valor interno)
+"    - Usando internamente para indicar que se debera realizar un calculo automatico.
+" El valor real, se obtendra segun orden de prioridad:
+"  > El valor definido por la variable de entorno 'RENDERING_BACKEND'
+"    > Puede ser 'kitty', 'sixel' o 'ueberzug'.
+"      Ejemplo : 'RENDERING_BACKEND=sixel'
+"    > Para cualquiere otro valor se considera no definido.
+"  > El valor definido por esta variable VIM 'g:image_rendering_backend'.
+"    > Puede ser 'kitty', 'sixel' o 'ueberzug'.
+"    > Para cualquiere otro valor se considera no definido.
+"  > Si no se define, se intentara calcular de manera automatica dicho valor.
+"let g:image_rendering_backend = v:null
+"let g:image_rendering_backend = 'sixel'
+"let g:image_rendering_backend = 'kitty'
+"let g:image_rendering_backend = 'ueberzug'
+"let g:image_rendering_backend = 'auto'
+
+
 
 "#########################################################################################
 " IDE> Variables globales para VIM/NeoVim en modo developer

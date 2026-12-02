@@ -60,14 +60,10 @@ endif
 "    " Si se usa el agente de AI integrado ('yetone/avente.nvim')
 "    if g:use_ai_agent == 0
 "
-"        packadd dressing.nvim
-"        packadd nui.nvim
-"        packadd avante.nvim
 "
 "    " Si usa integra con un agente de AI 'OpenCode'
 "    elseif g:use_ai_agent == 1
 "
-"        packadd opencode.nvim
 "
 "    endif
 "

@@ -9,17 +9,100 @@ let g:colorschema_main = ''
 
 if g:is_neovim
 
-    "Plugin UI> Tema 'Tokyo Night'
+    " Plugin UI> Tema 'Tokyo Night'
     "packadd tokyonight.nvim
 
-    "Esquema de color se define dentro de 'ui_basic.lua'.
+    " Esquema de color se define dentro de 'ui_basic.lua'.
     "let g:colorschema_main = 'tokyonight'
 
 
-    "Plugin UI> Tema 'Catppuccin'
+    " Plugin UI> Tema 'Catppuccin'
     packadd nvim
 
-    "Esquema de color se define dentro de 'ui_basic.lua'.
+    " Modificar el schema por autocomandos (eventos) cuando se modifica el 'ColorSchema'.
+    " > Validar antes de establecer el cambio de forma permanente:
+    "   > Obtener el valor real del grupo 'highlight', por ejemplo el grupo 'Comment':
+    "     :verbose highlight Comment
+    "   > Modificar algunos de los valores con lo deseado y probarlo
+    "     :highlight Comment term=bold cterm=italic ctermfg=59 gui=italic guifg=#5C6370
+    "     :highlight Comment term=bold cterm=italic ctermfg=59 gui=italic guifg=#737a88
+    "   > Actulizar el schema de color actual, para validarlo.
+    "     :redraw!
+    " > Incluir como autocamando 'ColorSchema'.
+    augroup acmd_nvim_custom_color
+
+        autocmd!
+
+        " 1. Highlight usado para archivos markdown (plugin 'render-markdown')
+
+        " Markdown heading 1 (background y foreground)
+        let s:color_md_h1_bg="#7f0405"
+        "let s:color_md_h1_bg="#c14954"
+
+        let s:color_md_h1_fg="#cdd6f4"
+        "let s:color_md_h1_fg="#0d1116"
+
+        " Markdown heading 2 (background y foreground)
+        let s:color_md_h2_bg="#b75420"
+        "let s:color_md_h2_bg="#eb8861"
+
+        let s:color_md_h2_fg="#cdd6f4"
+        "let s:color_md_h2_fg="#000000"
+        "let s:color_md_h2_fg="#0d1116"
+
+        " Markdown heading 3 (background y foregorund)
+        let s:color_md_h3_bg="#cd9c20"
+        "let s:color_md_h3_bg="#c0982b"
+        "let s:color_md_h3_bg="#edce7a"
+
+        let s:color_md_h3_fg="#0d1116"
+        "let s:color_md_h3_fg="#cdd6f4"
+        "let s:color_md_h3_fg="#000000"
+
+        " Markdown heading 4 (background y foreground)
+        let s:color_md_h4_bg="#1f822e"
+        "let s:color_md_h4_bg="#a7ce5b"
+
+        let s:color_md_h4_fg="#cdd6f4"
+        "let s:color_md_h4_fg="#000000"
+        "let s:color_md_h4_fg="#0d1116"
+
+        " Markdown heading 5 (background y foreground)
+        let s:color_md_h5_bg="#008080"
+
+        let s:color_md_h5_fg="#cdd6f4"
+        "let s:color_md_h5_fg="#0d1116"
+
+        " Markdown heading 6 (background y foreground)
+        let s:color_md_h6_bg="#4a0754"
+
+        let s:color_md_h6_fg="#cdd6f4"
+        "let s:color_md_h6_fg="#0d1116"
+
+        " Markdown codeblock (background)
+        "let s:color_md_cb_bg="#1e222a"
+        "let s:color_md_cb_bg="#1f1f1f"
+        let s:color_md_cb_bg="#171717"
+
+        autocmd ColorScheme * execute printf('highlight MdHeadline1Bg cterm=bold gui=bold guifg=%s guibg=%s', s:color_md_h1_fg, s:color_md_h1_bg)
+        autocmd ColorScheme * execute printf('highlight MdHeadline2Bg cterm=bold gui=bold guifg=%s guibg=%s', s:color_md_h2_fg, s:color_md_h2_bg)
+        autocmd ColorScheme * execute printf('highlight MdHeadline3Bg cterm=bold gui=bold guifg=%s guibg=%s', s:color_md_h3_fg, s:color_md_h3_bg)
+        autocmd ColorScheme * execute printf('highlight MdHeadline4Bg cterm=bold gui=bold guifg=%s guibg=%s', s:color_md_h4_fg, s:color_md_h4_bg)
+        autocmd ColorScheme * execute printf('highlight MdHeadline5Bg cterm=bold gui=bold guifg=%s guibg=%s', s:color_md_h5_fg, s:color_md_h5_bg)
+        autocmd ColorScheme * execute printf('highlight MdHeadline6Bg cterm=bold gui=bold guifg=%s guibg=%s', s:color_md_h6_fg, s:color_md_h6_bg)
+
+        "autocmd ColorScheme * execute printf('highlight MdHeadlineSign1Fg cterm=bold gui=bold guifg=%s', s:color_md_h1_bg)
+        "autocmd ColorScheme * execute printf('highlight MdHeadlineSign2Fg cterm=bold gui=bold guifg=%s', s:color_md_h2_bg)
+        "autocmd ColorScheme * execute printf('highlight MdHeadlineSign3Fg cterm=bold gui=bold guifg=%s', s:color_md_h3_bg)
+        "autocmd ColorScheme * execute printf('highlight MdHeadlineSign4Fg cterm=bold gui=bold guifg=%s', s:color_md_h4_bg)
+        "autocmd ColorScheme * execute printf('highlight MdHeadlineSign5Fg cterm=bold gui=bold guifg=%s', s:color_md_h5_bg)
+        "autocmd ColorScheme * execute printf('highlight MdHeadlineSign6Fg cterm=bold gui=bold guifg=%s', s:color_md_h6_bg)
+
+        autocmd ColorScheme * execute printf('highlight RenderMarkdownCode guibg=%s', s:color_md_cb_bg)
+
+    augroup END
+
+    " Esquema de color se define dentro de 'ui_basic.lua'.
     "let g:colorschema_main = 'catppuccin-nvim'
     let g:colorschema_main = 'catppuccin'
 
@@ -27,17 +110,17 @@ if g:is_neovim
 else
 
 
-    "Plugin UI> Tema Gruvbox
+    " Plugin UI> Tema Gruvbox
     "packadd gruvbox
 
-    "Elige el contraste (soft, medium, hard)
+    " Elige el contraste (soft, medium, hard)
     "let g:gruvbox_contrast_dark = 'medium'
 
-    "Esquema de color del tema
+    " Esquema de color del tema
     "colorscheme gruvbox
     "let g:colorschema_main = 'gruvbox'
 
-    "Personalizacion (No funciona)
+    " Personalizacion (No funciona)
     "highlight Normal guibg=#0f0f0f ctermbg=233
     "highlight NormalNC guibg=#171717 ctermbg=234
     "highlight Comment guifg=#737a88 ctermfg=245 gui=italic
@@ -45,35 +128,50 @@ else
 
 
 
-    "Plugin UI> Tema Onedark
+    " Plugin UI> Tema Onedark
     packadd onedark.vim
 
-    "Soporte a letras cursivas
+    " Soporte a letras cursivas
     let g:onedark_terminal_italics = 1
 
-    "Personalizar el schema
-    "Donde por tipo de color se tiene los siguientes campos:
-    " - 'gui'     : is the hex color code used in GUI mode/nvim true-color mode
-    " - 'cterm'   : is the color code used in 256-color mode
-    " - 'cterm16' : is the color code used in 16-color mode
+    " Personalizar el schema> Color de fondo
+    " > Donde por tipo de color se tiene los siguientes campos:
+    "   - 'gui'     : is the hex color code used in GUI mode/nvim true-color mode
+    "   - 'cterm'   : is the color code used in 256-color mode
+    "   - 'cterm16' : is the color code used in 16-color mode
     let g:onedark_color_overrides = {
     \ "background": {"gui": "#0f0f0f", "cterm": "233", "cterm16": "0" }
     \}
 
-    "Personalizacion (No funciona)
-    "augroup colorset
-    "    autocmd!
-    "    autocmd ColorScheme * call onedark#set_highlight("NormalNC", { "bg": {"gui": "#171717", "cterm": "234", "cterm16": "0" } })
-    "augroup END
+    " Modificar el schema por autocomandos (eventos) cuando se modifica el 'ColorSchema'.
+    " > Validar antes de establecer el cambio de forma permanente:
+    "   > Obtener el valor real del grupo 'highlight', por ejemplo el grupo 'Comment':
+    "     :verbose highlight Comment
+    "   > Modificar algunos de los valores con lo deseado y probarlo
+    "     :highlight Comment term=bold cterm=italic ctermfg=59 gui=italic guifg=#5C6370
+    "     :highlight Comment term=bold cterm=italic ctermfg=59 gui=italic guifg=#737a88
+    "   > Actulizar el schema de color actual, para validarlo.
+    "     :redraw!
+    " > Incluir como autocamando 'ColorSchema'.
+    augroup acmd_vim_custom_color
 
-    "Esquema de color del tema
+        autocmd!
+
+        " Color del comentario
+        "autocmd ColorScheme * highlight Comment term=bold cterm=italic ctermfg=59 gui=italic guifg=#737a88
+
+        " Habilitar el Undercurl (subrayado ondulado) usandoe el color rojo
+        autocmd ColorScheme * highlight SpellBad term=undercurl cterm=undercurl ctermfg=204 ctermul=red gui=undercurl guifg=#F06C75 guisp=#F06C75
+
+    augroup END
+
+    " Cargar el esquema de color del tema
     colorscheme onedark
     let g:colorschema_main = 'onedark'
 
-    "Personalizacion (No funciona)
+    " Modificaciones del 'ColorSchema' actual (no persiste por otro cambio de 'ColorShema')
     "highlight NormalNC guibg=#171717 ctermbg=234
-    "highlight Comment guifg=#737a88 ctermfg=245 gui=italic
-
+    "call onedark#set_highlight("NormalNC", { "bg": {"gui": "#171717", "cterm": "234", "cterm16": "0" } })
 
 endif
 
@@ -558,6 +656,12 @@ let g:airline#extensions#tabline#enabled = 1
 let g:airline#extensions#virtualenv#enabled = 1
 let g:airline#extensions#tagbar#enabled = 1
 let g:airline_skip_empty_sections = 1
+
+" Detectar y mostrar si el spelling está activado
+let g:airline_detect_spell = 1
+
+" Mostrar los idiomas de spelling configurados
+let g:airline_detect_spelllang = 1
 
 "Solo para fuentes que no son 'Porwerline'. En este caso se usara fuente 'NerdFonts'
 "la cual incluye caracteres 'Powerline' pero en distinto orden/codigo

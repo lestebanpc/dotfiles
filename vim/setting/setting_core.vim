@@ -336,6 +336,12 @@ set cursorline
 "set scrolloff=3
 
 
+" Establecer los diccionarios de correcion ortografica (por defecto no se activa el spelling)
+" > Primero sera el español y si no se encuentra se usara el ingles.
+" > No se activara por defecto el spelling, se debe activar manualmente: ':set spell' o ':setlocal spell'.
+set spelllang=es,en_us
+
+
 
 "-----------------------------------------------------------------------------------
 " Apariencia : Color
@@ -562,45 +568,58 @@ nnoremap N Nzzzv
 "  2 > Implementar un mecanismo de escritura del clipboard usando comandos externos de gestion de clipboard.
 "  9 > No se puedo implementar mecanismos es escritura.
 
+let g:term_program = ''
+
 " Si no se especifica, se debe calcular automaticamente el modo de escritura al clipboard
 if g:clipboard_writer_mode != 1 && g:clipboard_writer_mode != 2
 
-    "1. Intentar determinar si la terminal soporta OSC 52
+    "1. Intentar determinar si la terminal soporta OSC-52
     "   > Parte de la logica 'setting_clipboard()' definida en './shell/bash/fun/tmux/fun_general.bash'.
     "   > La 1ra prioridad de uso del mecanismo del clipboard es OSC 52.
+
+    "2. Determinar el emulador de terminal usados
+    let g:term_program = $TERM_NAME
+    if empty(g:term_program)
+        let g:term_program = $TERM_PROGRAM
+    endif
+
+    " Si la terminal no se define o es tmux, calcular en base a los variable de entorno unicas definidas por la terminal
+    if empty(g:term_program) || (g:term_program == 'tmux')
+
+        if !empty($KITTY_WINDOW_ID)
+            let g:term_program = 'kitty'
+        elseif !empty($WEZTERM_PANE)
+            let g:term_program = 'WezTerm'
+        elseif !empty($ITERM_SESSION_ID)
+            let g:term_program = 'iTerm.app'
+        elseif !empty($GHOSTTY_RESOURCES_DIR)
+            let g:term_program = 'ghostty'
+        elseif !empty($VSCODE_PID)
+            let g:term_program = 'vscode'
+        else
+
+            "Opcionalmente, aunque no se recomienta usar un TERM personalizado (no estan en todos los equipos que accede
+            "por SSH), algunas terminales definen un TERM personalizado (aunque por campatibilidad, puede modificarlo).
+            if $TERM == 'xterm-kitty'
+                let g:term_program = 'kitty'
+            elseif $TERM == 'alacritty'
+                let g:term_program = 'alacritty'
+            elseif $TERM == 'foot'
+                let g:term_program = 'foot'
+            endif
+
+        endif
+
+    endif
+
+
+    " Segun la terminal identificiada definir si soporta OSC-52
     let s:terminal_use_osc54 = v:false
 
-    "Si esta ejecutando sobre tmux
-    if g:use_local_tmux
-
-        "Si usa el archivo de configuracion './tmux/tmux.conf', se establece la variable de entorno 'TMUX_CLIPBOARD_MODE'
-        "con valor 1 o 2, si se configurado tmux con soporte a OSC 52
-        if ($TMUX_CLIPBOARD_MODE == 1) || ($TMUX_CLIPBOARD_MODE == 2)
-        "if $TMUX_CLIPBOARD_MODE == 1
-            let s:terminal_use_osc54 = v:true
-        endif
-
-    "Si esta ejecutando directamente sobre la terminal.
-    else
-
-        "Los siguientes emuladores definen por defecto la variable de entorno 'TERM_PROGRAM'
-        if ($TERM_PROGRAM == 'WezTerm') || ($TERM_PROGRAM == 'contour') || ($TERM_PROGRAM == 'iTerm.app')
-
-            let s:terminal_use_osc54 = v:true
-
-        "Los siguientes emuladores debera definir la variable 'TERM_PROGRAM' con este valor en su archivo de configuracion:
-        elseif ($TERM_PROGRAM == 'foot') || ($TERM_PROGRAM == 'kitty') || ($TERM_PROGRAM == 'alacritty')
-
-            let s:terminal_use_osc54 = v:true
-
-        "Opcionalmente, aunque no se recomienta usar un TERM personalizado (no estan en todos los equipos que accede
-        "por SSH), algunas terminales definen un TERM personalizado (aunque por campatibilidad, puede modificarlo).
-        else
-            if ($TERM == 'xterm-kitty') || ($TERM == 'alacritty') || ($TERM == 'foot')
-                let s:terminal_use_osc54 = v:true
-            endif
-        endif
-
+    if (g:term_program == 'WezTerm') || (g:term_program == 'contour') || (g:term_program == 'iTerm.app')
+        let s:terminal_use_osc54 = v:true
+    elseif (g:term_program == 'foot') || (g:term_program == 'kitty') || (g:term_program == 'alacritty') || (g:term_program == 'ghostty')
+        let s:terminal_use_osc54 = v:true
     endif
 
 
@@ -938,7 +957,7 @@ elseif g:clipboard_writer_mode == 1
 
         " Escritura automatico al clipboard cuando se realiza un yank.
         " > Se descartara la operacion 'delete' para evitar su uso cuando se elimina por comandos vim.
-        augroup VimYank
+        augroup acmd_vim_yank
             autocmd!
             autocmd TextYankPost * if v:event.operator ==# 'y' | call PutClipboard(g:clipboard_osc52_format, getreg('"')) | endif
         augroup END
@@ -1023,7 +1042,7 @@ else
 
         " Escritura automatico al clipboard cuando se realiza un yank.
         " > Se descartara la operacion 'delete' para evitar su uso cuando se elimina por comandos vim.
-        augroup VimYank
+        augroup acmd_vim_yank
             autocmd!
             autocmd TextYankPost * if v:event.operator ==# 'y' | silent! call system(g:clipboard_writer_cmd, @") | endif
         augroup END
@@ -1125,6 +1144,69 @@ if g:clipboard_reader_cmd != ''
     " Normal insert: insertar contenido de buffer tmux despues del cursor actual
     inoremap <expr> <C-F11> <SID>PasteClipboardAfterCursor(v:true,"b")
     inoremap <expr> <C-F12> <SID>PasteClipboardAfterCursor(v:true,"l")
+
+endif
+
+
+
+"-----------------------------------------------------------------------------------
+" Image Rendering Backend
+"-----------------------------------------------------------------------------------
+"
+" Permite determinar el 'Image Rendering Backend' que usara la terminal para mostrar las imagenes.
+" Internamente VIM/NeoVIM usara la API de este backend para presentar imagenes dentro de VIM/NeoVIM.
+"
+
+" Si se debe calcula automaticamente
+if g:image_rendering_backend == 'auto'
+
+    " Si aun no se ha calculado, determinar el emulador de terminal usado
+    if empty(g:term_program)
+
+        let g:term_program = $TERM_NAME
+        if empty(term_program)
+            let g:term_program = $TERM_PROGRAM
+        endif
+
+        " Si la terminal no se define o es tmux, calcular en base a los variable de entorno unicas definidas por la terminal
+        if empty(g:term_program) || (g:term_program == 'tmux')
+
+            if !empty($KITTY_WINDOW_ID)
+                let g:term_program = 'kitty'
+            elseif !empty($WEZTERM_PANE)
+                let g:term_program = 'WezTerm'
+            elseif !empty($ITERM_SESSION_ID)
+                let g:term_program = 'iTerm.app'
+            elseif !empty($GHOSTTY_RESOURCES_DIR)
+                let g:term_program = 'ghostty'
+            elseif !empty($VSCODE_PID)
+                let g:term_program = 'vscode'
+            else
+
+                "Opcionalmente, aunque no se recomienta usar un TERM personalizado (no estan en todos los equipos que accede
+                "por SSH), algunas terminales definen un TERM personalizado (aunque por campatibilidad, puede modificarlo).
+                if $TERM == 'xterm-kitty'
+                    let g:term_program = 'kitty'
+                elseif $TERM == 'alacritty'
+                    let g:term_program = 'alacritty'
+                elseif $TERM == 'foot'
+                    let g:term_program = 'foot'
+                endif
+
+            endif
+
+        endif
+
+    endif
+
+    " Segun la terminal identificada, determinar el backend de renderizado a usar.
+    let g:image_rendering_backend = v:null
+
+    if g:term_program == 'kitty'
+        let g:image_rendering_backend = 'kitty'
+    elseif (g:term_program == 'WezTerm') || (g:term_program == 'foot') || (g:term_program == 'ghostty')
+        let g:image_rendering_backend = 'sixel'
+    endif
 
 endif
 

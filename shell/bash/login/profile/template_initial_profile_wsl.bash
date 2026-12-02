@@ -117,15 +117,33 @@ g_enviroment_type=3
 #export TMUX_NESTED=1
 
 # Definir el identificador del emulador de terminal a usar.
-# > Useló cuando desea usar OSC-52 y solo en ciertos escenarios especiales:
-#   > Si si emulador de terminal soporta OSC-52 pero no genera la variable de entorno 'TERM_PROGRAM' o tiene un
-#     valor que no esta en la lista
-#   > Cuando usara pseudo-terminales creadas por programas (tmux, ssh, etc.) donde no se puede identificar que terminal se
-#     esta usando.
-# > En vim/nvim/tmux es usado para determinar, de manera automatica, el mecanismo de escritura al clipboard.
-# > Si 'TERM_PROGRAM' es 'foot', 'WezTerm', 'contour', 'iTerm.app', 'kitty' o 'alacritty', se usara OSC-52 para
+# > Variable usado para definir si la terminal soporta OSC-52 para CLI tmux o CLI que se ejecuta fuera de una sesion tmux y
+#   para definir que backend de renderizado de imagenes usa la termional (para CLI muestre imagenes usando su API).
+#   > Si la variable no lo define automaticamente la terminal (por ejemplo en 'foot', 'kitty', etc) esta variable debera ser
+#     definida en su archivo de configuracion.
+#   > Aunque el valor de esta variable se prograga a sus procesos hijos, existe casos especiales donde no se propaga y
+#     requiere que se define implicitamente.
+#     - La variable no puede ser propagado dentro de tmux (tmux cuando crea el panel, lo modifica con el valor 'tmux').
+#     - La variable, por defecto, no puede ser progrado en shell interactivo de otros usuario creados por 'sudo' o 'su'.
+#     - La variable, por defecto, no puede ser progrado en shell interactivos remotos (ssh, etc.).
+# > Si 'TERM_PROGRAM' es 'foot', 'WezTerm', 'contour', 'iTerm.app', 'kitty', 'ghostty', 'alacritty', se usara OSC-52 para
 #   escribir al clipboard ('paste').
 #export TERM_PROGRAM='foot'
+
+# Definir el identificador del emulador de terminal a usar.
+# > Variable usado para definir si la terminal soporta OSC-52 para CLI que se ejecuta dentro de una sesion tmux y para
+#   definir que backend de renderizado de imagenes usa la termional (para CLI muestre imagenes usando su API).
+#   > Actualmente el CLI que usa esta variable es VIM y NeoVIM.
+#   > La variable siempre debe ser definida en el archivo de configuracion de la terminal (ninguna terminal lo define por
+#     defecto).
+#   > Aunque este se prograga a sus procesos hijos, existe casos especiales donde no se propaga y requiere que se define
+#     implicitamente.
+#     - En algunas terminales ('foot', 'kitty', etc) esta variable es definida en su archivo de configuracion.
+#     - La variable, por defecto, no puede se progrado en shell interactivo de otros usuario creados por 'sudo' o 'su'.
+#     - La variable, por defecto, no puede ser progrado en shell interactivos remotos (ssh, etc.).
+# > 'TERM_NAME' debe tener los mismo valores que 'TERM_PROGRAM', es dicir: 'foot', 'WezTerm', 'contour', 'iTerm.app', 'kitty',
+#   'ghostty', 'alacritty', etc.
+#export TERM_NAME='foot'
 
 # La variable de entorno 'CIPBOARD' define el mecanismo de escritura de clipboard que usara un determino programa CLI.
 # > Los valores de la variable 'CLIPBOARD_MODE' son:

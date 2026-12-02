@@ -289,10 +289,12 @@ function m_set_keybinding_copymode() {
 #  > Version de TMUX comparable 'TMUX_VERSION'
 #  > La variable de entorno 'TERM_PROGRAM' indica el nombre del terminal (despues de su inicialización siempre es 'tmux')
 # Parametro de entrada>
-#  1 > Si se usa comandos externos, sera la Key que se relizara el keybinding del copiado del buffer en modo 'copy-mode-vi'.
+#  2 > Si se usa comandos externos, sera la Key que se relizara el keybinding del copiado del buffer en modo 'copy-mode-vi'.
 #      Se asociara a la accion 'copy-pipe-and-cancel'
-#  2 > Parametro donde se indica que tipo de metodo de copiado del clipboard usar
-# Parametro de salidad> Variables de entorno
+#  3 > Parametro donde se indica que tipo de metodo de copiado del clipboard deseado por el usuario
+#  4 > Parametro donde se especifica el nombre de la terminal
+#
+# Parametro de salida> Variables de entorno
 #  > La variable de entorno 'TMUX_CLIPBOARD_MODE' y cuyos valores son:
 #        > No se ha podido establecer un mecanismo del clipboard (usar comnados externos pero no se estan instalados).
 #      0 > Usa 'set-clipboard off' (desactivar el escribir al clipboard).
@@ -303,8 +305,10 @@ m_set_clipboard() {
     local p_tmux_socket="$1"
     local p_key="$2"
 
+    local p_term_program="$4"
+
     local -i p_flag_verbose=1
-    if [ "$4" = "0" ]; then
+    if [ "$5" = "0" ]; then
         p_flag_verbose=0
     fi
 
@@ -346,8 +350,29 @@ m_set_clipboard() {
     #   No esta funcionado, debido a que tmux sobreescribe las variables de entorno 'TERM' y 'TERM_PROGRAM' cuando se crea el server tmux
     if [ -z "$l_clipboard_mode" ]; then
 
+        # Determinar el nombre de la terminal origen (no debe ser 'tmux')
+        local l_term_program="$p_term_program"
+        if [ -z "$l_term_program" ]; then
+            l_term_program="$TERM_PROGRAM"
+        fi
+
+        # Determinando el nombre de terminal usando variables de entorno unicas de la pseudo-terminal
+        if [ -z "$l_term_program" ]; then
+            if [ -n "$KITTY_WINDOW_ID" ]; then
+                l_term_program="kitty"
+            elif [ -n "$WEZTERM_PANE" ]; then
+                l_term_program="WezTerm"
+            elif [ -n "$ITERM_SESSION_ID" ]; then
+                l_term_program="iTerm.app"
+            elif [ -n "$GHOSTTY_RESOURCES_DIR" ]; then
+                l_term_program="ghostty"
+            elif [ -n "$VSCODE_PID" ]; then
+                l_term_program="vscode"
+            fi
+        fi
+
         # Determinar si la terminal soporta OSC 52
-        case "$TERM_PROGRAM" in
+        case "$l_term_program" in
             # Los siguientes emuladores, que soportan OSC52, definen por defecto esta variable de entorno 'TERM_PROGRAM':
             WezTerm)
                 l_clipboard_mode=1
@@ -366,6 +391,9 @@ m_set_clipboard() {
                 l_clipboard_mode=1
                 ;;
             foot)
+                l_clipboard_mode=1
+                ;;
+            ghostty)
                 l_clipboard_mode=1
                 ;;
             # Opcionalmente, aunque no se recomienta usar un TERM personalizado (no estan en todos los equipos que accede
@@ -638,6 +666,8 @@ controller_set_clipboard() {
 
 
     #3. Leer los argumentos restantes
+
+    # leer el modo de clipboard deseado por el usuario
     local l_clipboard_mode=""
 
     #echo "l_clipboard_mode = $1" > /tmp/removeit.txt
@@ -660,9 +690,12 @@ controller_set_clipboard() {
         return 1
     fi
 
+    # Leer nombre del terminal especifcado por el usuario
+    local l_term_program="$2"
+
     #4. Ejecutando la funcion principal
-    m_set_clipboard "$l_tmux_socket" "y" "$l_clipboard_mode" "$l_flag_verbose"
-    #m_set_clipboard "$l_tmux_socket" "y" "$l_clipboard_mode" "0" >> /tmp/removeit.txt
+    m_set_clipboard "$l_tmux_socket" "y" "$l_clipboard_mode" "$l_term_program" "$l_flag_verbose"
+    #m_set_clipboard "$l_tmux_socket" "y" "$l_clipboard_mode" "$l_term_program" "0" >> /tmp/removeit.txt
 
     return 0
 

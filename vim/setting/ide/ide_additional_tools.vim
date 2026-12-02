@@ -25,9 +25,8 @@ endif
 " Para NeoVim
 if g:is_neovim
 
-    "Package IDE> Client Rest 'Kulala'
-    "Si se usa CoC, no funcionara el autocomletado si no se configura un cio para su cliente LSP
-    packadd  kulala.nvim
+    "Package IDE> Client Rest 'Rest.nvim'
+    "packadd rest.nvim
 
 endif
 
